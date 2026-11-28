@@ -315,8 +315,9 @@ export function PryddHome() {
   }, [])
 
   return (
-    <main className={styles.page} data-reduced-motion={reduced}>
+    <main className={styles.page} data-reduced-motion={reduced} data-on-hero={onHero}>
       <a href="#prydd-story" className={styles.skip}>Skip to the product story</a>
+      <div className={styles.headerBar} aria-hidden="true" />
       <header className={styles.header} data-on-hero={onHero}>
         <nav aria-label="Prydd navigation">
           <a href="#prydd-top" aria-label="Prydd home"><Brand /></a>
