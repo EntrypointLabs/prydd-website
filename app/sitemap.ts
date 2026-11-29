@@ -19,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: `${BASE_URL}/leaderboard`,
+      lastModified,
+      changeFrequency: "daily",
+      priority: 0.6,
+    },
+    {
       url: `${BASE_URL}/legal/terms-of-service`,
       lastModified,
       changeFrequency: "yearly",

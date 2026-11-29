@@ -33,11 +33,13 @@ Create a `.env.local` file in the project root:
 DATABASE_URL="postgresql://user:password@host:5432/database?schema=public"
 DIRECT_URL="postgresql://user:password@host:5432/database"
 RESEND_API_KEY="re_your_resend_api_key"
+PRYDD_API_URL="https://your-prydd-backend.example"
 ```
 
 - `DATABASE_URL` — pooled Postgres connection string (from your Supabase project's Database settings)
 - `DIRECT_URL` — direct (non-pooled) Postgres connection string, used for migrations
 - `RESEND_API_KEY` — API key from your [Resend dashboard](https://resend.com/api-keys)
+- `PRYDD_API_URL` — base URL of the Prydd backend; `/leaderboard` reads `GET /referrals/leaderboard` from it and shows an "unavailable" note when it is unset
 
 For local testing without a verified domain, Resend's default `onboarding@resend.dev` sender works out of the box. For production, `prydd.co` must be verified as a sending domain in Resend — `lib/emails/send-email.ts` sends from `onboarding@prydd.co`, and waitlist confirmations fail until that domain is verified.
 
