@@ -40,6 +40,19 @@ PRYDD_API_URL="https://your-prydd-backend.example"
 - `DIRECT_URL` — direct (non-pooled) Postgres connection string, used for migrations
 - `RESEND_API_KEY` — API key from your [Resend dashboard](https://resend.com/api-keys)
 - `PRYDD_API_URL` — base URL of the Prydd backend; `/leaderboard` reads `GET /referrals/leaderboard` from it and shows an "unavailable" note when it is unset
+- `PRYDD_NAMES_CLUSTER` — `devnet` (default) or `mainnet`: where `<name>.prydd.sol` is read from
+- `PRYDD_NAMES_PARENT` — the parent `.sol` label, default `prydd`
+- `PRYDD_NAMES_RPC_URL` — Solana RPC for name lookups; defaults to the public endpoint for the cluster
+- `PRYDD_NAMES_WEB_HOST` — default `prydd.co`; names are served at `https://<name>.<host>`
+
+### Prydd Names (`<name>.prydd.co`)
+
+`proxy.ts` serves every subdomain except `www` as that name's card (`app/name/[name]`), which reads `<name>.prydd.sol` straight from Solana. To go live:
+
+1. Add a wildcard DNS record, `*.prydd.co`, pointing at this Vercel project.
+2. Add `*.prydd.co` as a domain in the Vercel project. Vercel only issues certificates for wildcard domains when `prydd.co` uses Vercel's nameservers.
+
+Every name resolves at the DNS level; an unknown one gets the "nobody has this name yet" page. Locally, `http://tolu.localhost:4030` shows the card for `tolu`.
 
 For local testing without a verified domain, Resend's default `onboarding@resend.dev` sender works out of the box. For production, `prydd.co` must be verified as a sending domain in Resend — `lib/emails/send-email.ts` sends from `onboarding@prydd.co`, and waitlist confirmations fail until that domain is verified.
 
