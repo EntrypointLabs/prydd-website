@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Navbar } from "@/components/navbar"
 import { SiteFooter } from "@/components/prydd/site-footer"
 import { fetchLeaderboard, LEADERBOARD_REVALIDATE_SECONDS } from "@/lib/leaderboard"
+import { NAMES_HOST } from "@/lib/names"
 
 export const metadata: Metadata = {
   title: "Leaderboard",
@@ -37,18 +38,25 @@ export default async function LeaderboardPage() {
           </p>
         ) : (
           <ol className="mt-10 divide-y divide-border border-y border-border">
-            {board.entries.map((entry) => (
+            {board.entries.map((entry, index) => (
               <li
-                key={entry.code}
+                key={entry.name ?? `anonymous-${index}`}
                 className="flex items-center justify-between gap-6 py-4"
               >
                 <span className="flex items-center gap-5">
                   <span className="w-8 text-right text-sm tabular-nums text-muted-foreground">
                     {entry.rank}
                   </span>
-                  <span className="font-mono text-base font-medium tracking-widest text-foreground">
-                    {entry.code}
-                  </span>
+                  {entry.name ? (
+                    <a
+                      href={`https://${entry.name}.${NAMES_HOST}`}
+                      className="text-base font-medium text-foreground underline-offset-4 hover:underline"
+                    >
+                      {entry.name}
+                    </a>
+                  ) : (
+                    <span className="text-base text-muted-foreground">Anonymous</span>
+                  )}
                 </span>
                 <span className="text-sm tabular-nums text-muted-foreground">
                   {entry.referrals === 1

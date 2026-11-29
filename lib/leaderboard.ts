@@ -9,7 +9,8 @@ const LeaderboardSchema = z.object({
   entries: z.array(
     z.object({
       rank: z.number().int().positive(),
-      code: z.string(),
+      /** Their Prydd Name, or null for anyone who has not chosen one. */
+      name: z.string().nullable(),
       referrals: z.number().int().nonnegative(),
     }),
   ),
