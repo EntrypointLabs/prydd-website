@@ -49,10 +49,17 @@ PRYDD_API_URL="https://your-prydd-backend.example"
 
 `proxy.ts` serves every subdomain except `www` as that name's card (`app/name/[name]`), which reads `<name>.prydd.sol` straight from Solana. To go live:
 
-1. Add a wildcard DNS record, `*.prydd.co`, pointing at this Vercel project.
-2. Add `*.prydd.co` as a domain in the Vercel project. Vercel only issues certificates for wildcard domains when `prydd.co` uses Vercel's nameservers.
+1. Move `prydd.co` to Vercel's nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Vercel only issues certificates for wildcard domains it serves DNS for, and `prydd.co` is on Spaceship's nameservers today. Before switching, recreate every existing record in Vercel DNS (the apex and `www`, `api`, `pay`, `shop`, `merchant`, the MX record, `send`, `resend._domainkey`, `_dmarc` and anything else in the Spaceship zone), or mail and the other apps go down.
+2. Add `*.prydd.co` as a domain in this Vercel project. With Vercel's nameservers it creates the wildcard record and certificate itself.
+3. Set `PRYDD_NAMES_CLUSTER=mainnet` in the project's production environment if names are registered on mainnet; the default is devnet.
 
 Every name resolves at the DNS level; an unknown one gets the "nobody has this name yet" page. Locally, `http://tolu.localhost:4030` shows the card for `tolu`.
+
+### Invite links (`prydd.co/r/<code>`)
+
+`app/r/[code]` shows someone's referral code with the download buttons. It only checks the code's format (4 to 16 letters or digits) and never asks the backend whether the code exists, so codes cannot be guessed through it. The page is `noindex` and left out of the sitemap. Older `/?ref=CODE` and `/download?ref=CODE` links redirect to it.
+
+`/r/*` is listed in `public/.well-known/apple-app-site-association`, so on iPhone the link opens Prydd when it is installed. Android needs a matching `pathPrefix: "/r"` intent filter in the app; `assetlinks.json` already covers every path.
 
 For local testing without a verified domain, Resend's default `onboarding@resend.dev` sender works out of the box. For production, `prydd.co` must be verified as a sending domain in Resend — `lib/emails/send-email.ts` sends from `onboarding@prydd.co`, and waitlist confirmations fail until that domain is verified.
 

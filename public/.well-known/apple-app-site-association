@@ -3,7 +3,7 @@
     "details": [
       {
         "appIDs": ["YCKKUWB4WD.xyz.entrypointlabs.prydd"],
-        "components": []
+        "components": [{ "/": "/r/*" }]
       }
     ]
   },

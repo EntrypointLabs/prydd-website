@@ -2,9 +2,20 @@
 
 import { useState } from "react"
 import { Check, Copy } from "lucide-react"
+import { cn } from "@/lib/utils"
 
 /** Copies `value` and says so for two seconds. */
-export function CopyButton({ value, label }: { value: string; label: string }) {
+export function CopyButton({
+  value,
+  label,
+  text = "Copy",
+  className,
+}: {
+  value: string
+  label: string
+  text?: string
+  className?: string
+}) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -22,10 +33,13 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       onClick={copy}
       aria-label={copied ? "Copied" : label}
-      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+      className={cn(
+        "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted",
+        className,
+      )}
     >
       {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? "Copied" : text}</span>
     </button>
   )
 }
