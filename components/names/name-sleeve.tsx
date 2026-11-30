@@ -1,8 +1,11 @@
 import type { ReactNode } from "react"
+import { UnifrakturMaguntia } from "next/font/google"
 import { cn } from "@/lib/utils"
 import styles from "./name-sleeve.module.css"
 
-const display = "font-[family-name:var(--font-prydd)] [font-feature-settings:normal]"
+// The name alone is set in blackletter; the link under it stays plain, so the
+// spelling is always readable at a glance.
+const gothic = UnifrakturMaguntia({ weight: "400", subsets: ["latin"], display: "swap" })
 
 export function Mark({ className }: { className?: string }) {
   return (
@@ -20,22 +23,21 @@ export function Mark({ className }: { className?: string }) {
  */
 export function NameSleeve({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="relative w-full max-w-[380px] pt-[136px] drop-shadow-[0_28px_44px_rgba(0,0,0,0.35)]">
+    <div className="relative w-full max-w-[380px] pt-[78px] drop-shadow-[0_28px_44px_rgba(0,0,0,0.35)]">
       <div className={cn("absolute inset-x-4 top-0", styles.slot)}>
-        <div className={cn("h-[220px] rounded-[18px] bg-[#f6f5f1] px-6 pt-6 text-black", styles.card)}>
-          <div className="flex items-center justify-between">
-            <Mark className="w-5" />
-            <span className="text-[11px] tracking-[0.18em] text-black/50 uppercase">Prydd name</span>
+        <div className={cn("h-[200px] rounded-[18px] bg-[#f6f5f1] px-6 pt-4 text-black", styles.card)}>
+          <div className="flex items-start justify-between gap-3">
+            <h1
+              className={cn(
+                gothic.className,
+                "min-w-0 leading-none [overflow-wrap:anywhere]",
+                title.length <= 12 ? "text-[46px]" : title.length <= 20 ? "text-[34px]" : "text-[26px]",
+              )}
+            >
+              {title}
+            </h1>
+            <Mark className="mt-1.5 w-4 shrink-0" />
           </div>
-          <h1
-            className={cn(
-              display,
-              "mt-5 font-bold leading-none tracking-[-0.02em] [overflow-wrap:anywhere]",
-              title.length <= 12 ? "text-[38px]" : title.length <= 20 ? "text-[28px]" : "text-xl",
-            )}
-          >
-            {title}
-          </h1>
         </div>
       </div>
       <div
