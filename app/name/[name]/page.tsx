@@ -4,9 +4,11 @@ import { ArrowUpRight } from "lucide-react"
 
 import { CopyButton } from "@/components/names/copy-button"
 import { NameShell } from "@/components/names/name-shell"
-import { NAMES_HOST, NAME_REVALIDATE_SECONDS, resolvePryddName } from "@/lib/names"
+import { NAMES_HOST, resolvePryddName } from "@/lib/names"
 
-export const revalidate = NAME_REVALIDATE_SECONDS
+// Next reads segment config statically, so this must be a literal: how long a
+// resolved card is reused before Solana is asked again.
+export const revalidate = 60
 
 type Props = { params: Promise<{ name: string }> }
 

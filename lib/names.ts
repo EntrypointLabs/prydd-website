@@ -25,9 +25,6 @@ const RPC_URL =
 /** The host names live under: `<name>.prydd.co`. */
 export const NAMES_HOST = process.env.PRYDD_NAMES_WEB_HOST ?? "prydd.co"
 
-/** How long a resolved card is reused before Solana is asked again. */
-export const NAME_REVALIDATE_SECONDS = 60
-
 /** A DNS label and an SNS label at once. */
 const LABEL = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { Navbar } from "@/components/navbar"
 import { SiteFooter } from "@/components/prydd/site-footer"
-import { fetchLeaderboard, LEADERBOARD_REVALIDATE_SECONDS } from "@/lib/leaderboard"
+import { fetchLeaderboard } from "@/lib/leaderboard"
 import { NAMES_HOST } from "@/lib/names"
 
 export const metadata: Metadata = {
@@ -11,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/leaderboard" },
 }
 
-export const revalidate = LEADERBOARD_REVALIDATE_SECONDS
+// Next reads segment config statically, so this must be a literal; keep it in step with LEADERBOARD_REVALIDATE_SECONDS.
+export const revalidate = 60
 
 export default async function LeaderboardPage() {
   const board = await fetchLeaderboard(50)
