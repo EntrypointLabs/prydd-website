@@ -1,9 +1,10 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { ArrowUpRight } from "lucide-react"
+import QRCode from "qrcode"
 
 import { CopyButton } from "@/components/names/copy-button"
 import { NameShell } from "@/components/names/name-shell"
+import { NameSleeve } from "@/components/names/name-sleeve"
 import { NAMES_HOST, resolvePryddName } from "@/lib/names"
 
 // Next reads segment config statically, so this must be a literal: how long a
@@ -28,59 +29,46 @@ export default async function NamePage({ params }: Props) {
   const found = await resolvePryddName(name)
   if (!found) notFound()
 
-  const explorer = `https://solscan.io/account/${found.address}`
+  // A bare `solana:` address, so a wallet lets the sender pick any token.
+  const qr = await QRCode.toString(`solana:${found.address}`, {
+    type: "svg",
+    margin: 0,
+    errorCorrectionLevel: "M",
+    color: { dark: "#ffffff", light: "#00000000" },
+  })
 
   return (
     <NameShell>
-      <article className="w-full max-w-md rounded-[2rem] border border-border bg-card p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-4">
-          <span
-            aria-hidden="true"
-            className="flex size-14 shrink-0 items-center justify-center rounded-full bg-foreground text-2xl font-semibold uppercase text-background"
-          >
-            {found.name[0]}
-          </span>
-          <div className="min-w-0">
-            <h1 className="truncate text-3xl font-semibold tracking-[-0.03em]">{found.name}</h1>
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">
-              {found.snsName ?? `@${found.name} on Prydd`}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-8">
-          <p className="text-sm text-muted-foreground">Prydd account address</p>
-          <div className="mt-2 flex items-start gap-3">
-            <code className="min-w-0 flex-1 break-all font-mono text-[15px] leading-6 text-foreground">
+      <NameSleeve title={found.name}>
+        <p className="text-sm text-white/55">
+          {found.name}.{NAMES_HOST}
+        </p>
+        <div className="mt-5 flex items-center gap-4">
+          <div
+            role="img"
+            aria-label={`QR code for ${found.name}'s Solana address`}
+            className="size-[84px] shrink-0 [&>svg]:size-full"
+            dangerouslySetInnerHTML={{ __html: qr }}
+          />
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] tracking-[0.14em] text-white/45 uppercase">Solana address</p>
+            <code className="mt-1.5 block break-all font-mono text-[12px] leading-[18px] text-white/85">
               {found.address}
             </code>
-            <CopyButton value={found.address} label="Copy address" />
+            <CopyButton
+              value={found.address}
+              label="Copy address"
+              className="mt-3 h-8 border-white/20 px-3 text-xs text-white hover:bg-white/10"
+            />
           </div>
         </div>
-
-        <p className="mt-6 text-sm leading-6 text-muted-foreground">
-          In the Prydd app, send to <span className="font-medium text-foreground">{found.name}</span>.
-          From any Solana wallet, send to the address above.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a
-            href={`https://${NAMES_HOST}/download`}
-            className="flex h-12 items-center justify-center rounded-full bg-foreground px-5 text-[15px] font-medium text-background sm:flex-1"
-          >
-            Send with Prydd
-          </a>
-          <a
-            href={explorer}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex h-12 items-center justify-center gap-1.5 rounded-full border border-border px-5 text-[15px] font-medium"
-          >
-            View on Solscan
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-      </article>
+      </NameSleeve>
+      <a
+        href={`https://${NAMES_HOST}/send/${found.name}`}
+        className="mt-8 flex h-12 w-full max-w-[380px] items-center justify-center rounded-full bg-white px-6 text-[15px] font-medium text-black transition-colors hover:bg-white/90"
+      >
+        Send to {found.name} with Prydd
+      </a>
     </NameShell>
   )
 }

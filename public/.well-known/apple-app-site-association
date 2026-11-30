@@ -2,12 +2,23 @@
   "applinks": {
     "details": [
       {
-        "appIDs": ["YCKKUWB4WD.xyz.entrypointlabs.prydd"],
-        "components": [{ "/": "/r/*" }]
+        "appIDs": [
+          "YCKKUWB4WD.xyz.entrypointlabs.prydd"
+        ],
+        "components": [
+          {
+            "/": "/r/*"
+          },
+          {
+            "/": "/send/*"
+          }
+        ]
       }
     ]
   },
   "webcredentials": {
-    "apps": ["YCKKUWB4WD.xyz.entrypointlabs.prydd"]
+    "apps": [
+      "YCKKUWB4WD.xyz.entrypointlabs.prydd"
+    ]
   }
 }
