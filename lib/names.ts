@@ -7,11 +7,11 @@ import {
 } from "@bonfida/spl-name-service"
 
 /**
- * Prydd Names: `tolu.prydd.co` is the web card for `tolu.prydd.sol`.
+ * Prydd Names: `tolu.prydd.co` is the web card for `tolu.prydd.sns`.
  *
  * The card reads the name straight from Solana, the same record any wallet
  * resolves, so the address it shows is exactly where a Send to
- * `tolu.prydd.sol` lands. Nothing here asks the Prydd backend.
+ * `tolu.prydd.sns` lands. Nothing here asks the Prydd backend.
  */
 
 const CLUSTER = process.env.PRYDD_NAMES_CLUSTER === "mainnet" ? "mainnet" : "devnet"
@@ -30,7 +30,7 @@ const LABEL = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 export interface PryddName {
   name: string
-  solName: string
+  snsName: string
   url: string
   address: string
   cluster: "devnet" | "mainnet"
@@ -57,7 +57,7 @@ export async function resolvePryddName(input: string): Promise<PryddName | null>
     const { registry, nftOwner } = await NameRegistryState.retrieve(connection, pubkey)
     return {
       name,
-      solName: `${domain}.sol`,
+      snsName: `${domain}.sns`,
       url: `https://${name}.${NAMES_HOST}`,
       address: (nftOwner ?? registry.owner).toBase58(),
       cluster: CLUSTER,

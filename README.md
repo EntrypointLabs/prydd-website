@@ -40,14 +40,14 @@ PRYDD_API_URL="https://your-prydd-backend.example"
 - `DIRECT_URL` — direct (non-pooled) Postgres connection string, used for migrations
 - `RESEND_API_KEY` — API key from your [Resend dashboard](https://resend.com/api-keys)
 - `PRYDD_API_URL` — base URL of the Prydd backend; `/leaderboard` reads `GET /referrals/leaderboard` from it and shows an "unavailable" note when it is unset
-- `PRYDD_NAMES_CLUSTER` — `devnet` (default) or `mainnet`: where `<name>.prydd.sol` is read from
-- `PRYDD_NAMES_PARENT` — the parent `.sol` label, default `prydd`
+- `PRYDD_NAMES_CLUSTER` — `devnet` (default) or `mainnet`: where `<name>.prydd.sns` is read from
+- `PRYDD_NAMES_PARENT` — the parent `.sns` label (SNS renamed `.sol` to `.sns` in 2026), default `prydd`
 - `PRYDD_NAMES_RPC_URL` — Solana RPC for name lookups; defaults to the public endpoint for the cluster
 - `PRYDD_NAMES_WEB_HOST` — default `prydd.co`; names are served at `https://<name>.<host>`
 
 ### Prydd Names (`<name>.prydd.co`)
 
-`proxy.ts` serves every subdomain except `www` as that name's card (`app/name/[name]`), which reads `<name>.prydd.sol` straight from Solana. To go live:
+`proxy.ts` serves every subdomain except `www` as that name's card (`app/name/[name]`), which reads `<name>.prydd.sns` straight from Solana. To go live:
 
 1. Move `prydd.co` to Vercel's nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Vercel only issues certificates for wildcard domains it serves DNS for, and `prydd.co` is on Spaceship's nameservers today. Before switching, recreate every existing record in Vercel DNS (the apex and `www`, `api`, `pay`, `shop`, `merchant`, the MX record, `send`, `resend._domainkey`, `_dmarc` and anything else in the Spaceship zone), or mail and the other apps go down.
 2. Add `*.prydd.co` as a domain in this Vercel project. With Vercel's nameservers it creates the wildcard record and certificate itself.

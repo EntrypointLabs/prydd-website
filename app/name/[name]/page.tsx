@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: "Name not found", robots: { index: false } }
   return {
     title: `${found.name} on Prydd`,
-    description: `Send money to ${found.solName} with Prydd.`,
+    description: `Send money to ${found.snsName} with Prydd.`,
     alternates: { canonical: found.url },
   }
 }
@@ -44,7 +44,7 @@ export default async function NamePage({ params }: Props) {
           </span>
           <div className="min-w-0">
             <h1 className="truncate text-3xl font-semibold tracking-[-0.03em]">{found.name}</h1>
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">{found.solName}</p>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">{found.snsName}</p>
           </div>
           {found.cluster === "devnet" ? (
             <span className="ml-auto shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
@@ -64,7 +64,7 @@ export default async function NamePage({ params }: Props) {
         </div>
 
         <p className="mt-6 text-sm leading-6 text-muted-foreground">
-          Send dollars to <span className="font-medium text-foreground">{found.solName}</span> from
+          Send dollars to <span className="font-medium text-foreground">{found.snsName}</span> from
           Prydd or any Solana wallet. It always resolves to this address.
         </p>
 
