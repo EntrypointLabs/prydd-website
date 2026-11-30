@@ -33,11 +33,30 @@ Create a `.env.local` file in the project root:
 DATABASE_URL="postgresql://user:password@host:5432/database?schema=public"
 DIRECT_URL="postgresql://user:password@host:5432/database"
 RESEND_API_KEY="re_your_resend_api_key"
+PRYDD_API_URL="https://your-prydd-backend.example"
 ```
 
 - `DATABASE_URL` — pooled Postgres connection string (from your Supabase project's Database settings)
 - `DIRECT_URL` — direct (non-pooled) Postgres connection string, used for migrations
 - `RESEND_API_KEY` — API key from your [Resend dashboard](https://resend.com/api-keys)
+- `PRYDD_API_URL`: base URL of the Prydd backend. `/leaderboard` reads `GET /referrals/leaderboard` and each name card reads `GET /names/<name>` from it. Without it the leaderboard shows an "unavailable" note and every name card is "not found"
+- `PRYDD_NAMES_WEB_HOST` — default `prydd.co`; names are served at `https://<name>.<host>`
+
+### Prydd Names (`<name>.prydd.co`)
+
+`proxy.ts` serves every subdomain except `www` as that name's card (`app/name/[name]`), which asks the Prydd backend for the name. Names are kept by Prydd for now; minting them on-chain as `<name>.prydd.sns` is paused on the backend. To go live:
+
+1. Move `prydd.co` to Vercel's nameservers (`ns1.vercel-dns.com`, `ns2.vercel-dns.com`). Vercel only issues certificates for wildcard domains it serves DNS for, and `prydd.co` is on Spaceship's nameservers today. Before switching, recreate every existing record in Vercel DNS (the apex and `www`, `api`, `pay`, `shop`, `merchant`, the MX record, `send`, `resend._domainkey`, `_dmarc` and anything else in the Spaceship zone), or mail and the other apps go down.
+2. Add `*.prydd.co` as a domain in this Vercel project. With Vercel's nameservers it creates the wildcard record and certificate itself.
+3. Set `PRYDD_API_URL` to the production backend (`https://api.prydd.co`) in the project's production environment.
+
+Every name resolves at the DNS level; an unknown one gets the "nobody has this name yet" page. Locally, `http://tolu.localhost:4030` shows the card for `tolu`.
+
+### Invite links (`prydd.co/r/<code>`)
+
+`app/r/[code]` shows someone's referral code with the download buttons. It only checks the code's format (4 to 16 letters or digits) and never asks the backend whether the code exists, so codes cannot be guessed through it. The page is `noindex` and left out of the sitemap. Older `/?ref=CODE` and `/download?ref=CODE` links redirect to it.
+
+`/r/*` is listed in `public/.well-known/apple-app-site-association`, so on iPhone the link opens Prydd when it is installed. Android needs a matching `pathPrefix: "/r"` intent filter in the app; `assetlinks.json` already covers every path.
 
 For local testing without a verified domain, Resend's default `onboarding@resend.dev` sender works out of the box. For production, `prydd.co` must be verified as a sending domain in Resend — `lib/emails/send-email.ts` sends from `onboarding@prydd.co`, and waitlist confirmations fail until that domain is verified.
 
