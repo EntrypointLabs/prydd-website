@@ -40,7 +40,7 @@ export default async function NamePage({ params }: Props) {
   return (
     <NameShell>
       <NameSleeve title={found.name}>
-        <p className="text-sm text-white/55">
+        <p className="text-sm text-white/55 [overflow-wrap:anywhere]">
           {found.name}.{NAMES_HOST}
         </p>
         <div className="mt-5 flex items-center gap-4">
