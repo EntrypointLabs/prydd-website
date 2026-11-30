@@ -1,69 +1,50 @@
 import "server-only"
-import { Connection } from "@solana/web3.js"
-import {
-  NameRegistryState,
-  devnet,
-  getDomainKeySync,
-} from "@bonfida/spl-name-service"
+import { z } from "zod"
 
 /**
- * Prydd Names: `tolu.prydd.co` is the web card for `tolu.prydd.sns`.
+ * Prydd Names: `tolu.prydd.co` is the web card for the name `tolu`.
  *
- * The card reads the name straight from Solana, the same record any wallet
- * resolves, so the address it shows is exactly where a Send to
- * `tolu.prydd.sns` lands. Nothing here asks the Prydd backend.
+ * The card asks the Prydd backend, which knows whether a name is kept by
+ * Prydd or also minted on-chain as `tolu.prydd.sns`, so the address shown is
+ * exactly where a Send to `tolu` in the app lands.
  */
-
-const CLUSTER = process.env.PRYDD_NAMES_CLUSTER === "mainnet" ? "mainnet" : "devnet"
-const PARENT = process.env.PRYDD_NAMES_PARENT ?? "prydd"
-const RPC_URL =
-  process.env.PRYDD_NAMES_RPC_URL ??
-  (CLUSTER === "mainnet"
-    ? "https://api.mainnet-beta.solana.com"
-    : "https://api.devnet.solana.com")
 
 /** The host names live under: `<name>.prydd.co`. */
 export const NAMES_HOST = process.env.PRYDD_NAMES_WEB_HOST ?? "prydd.co"
 
-/** A DNS label and an SNS label at once. */
+/** A DNS label, which every Prydd Name is. */
 const LABEL = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
-export interface PryddName {
-  name: string
-  snsName: string
-  url: string
-  address: string
-  cluster: "devnet" | "mainnet"
-}
+/** How long a card is reused before the backend is asked again. */
+export const NAME_REVALIDATE_SECONDS = 60
+
+const PryddNameSchema = z.object({
+  name: z.string(),
+  snsName: z.string().nullable(),
+  url: z.string(),
+  address: z.string(),
+})
+export type PryddName = z.infer<typeof PryddNameSchema>
 
 export function isNameLabel(value: string): boolean {
   return value.length >= 1 && value.length <= 63 && LABEL.test(value)
 }
 
 /**
- * Null when the name does not exist, is not a valid label, or the chain
- * cannot be read. The page treats all three the same: there is no card.
+ * Null when the name does not exist, is not a valid label, or the backend
+ * cannot be reached. The page treats all three the same: there is no card.
  */
 export async function resolvePryddName(input: string): Promise<PryddName | null> {
   const name = input.toLowerCase()
-  if (!isNameLabel(name)) return null
-  const domain = `${name}.${PARENT}`
-  const { pubkey } =
-    CLUSTER === "devnet"
-      ? devnet.utils.getDomainKeySync(domain)
-      : getDomainKeySync(domain)
+  const base = process.env.PRYDD_API_URL
+  if (!isNameLabel(name) || !base) return null
   try {
-    const connection = new Connection(RPC_URL, "confirmed")
-    const { registry, nftOwner } = await NameRegistryState.retrieve(connection, pubkey)
-    return {
-      name,
-      snsName: `${domain}.sns`,
-      url: `https://${name}.${NAMES_HOST}`,
-      address: (nftOwner ?? registry.owner).toBase58(),
-      cluster: CLUSTER,
-    }
+    const response = await fetch(new URL(`/names/${encodeURIComponent(name)}`, base), {
+      next: { revalidate: NAME_REVALIDATE_SECONDS },
+    })
+    if (!response.ok) return null
+    return PryddNameSchema.parse(await response.json())
   } catch {
-    // Most often the account does not exist; a failed RPC reads the same.
     return null
   }
 }

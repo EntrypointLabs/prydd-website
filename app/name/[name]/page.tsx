@@ -7,7 +7,7 @@ import { NameShell } from "@/components/names/name-shell"
 import { NAMES_HOST, resolvePryddName } from "@/lib/names"
 
 // Next reads segment config statically, so this must be a literal: how long a
-// resolved card is reused before Solana is asked again.
+// resolved card is reused before the backend is asked again.
 export const revalidate = 60
 
 type Props = { params: Promise<{ name: string }> }
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!found) return { title: "Name not found", robots: { index: false } }
   return {
     title: `${found.name} on Prydd`,
-    description: `Send money to ${found.snsName} with Prydd.`,
+    description: `Send money to ${found.name} with Prydd.`,
     alternates: { canonical: found.url },
   }
 }
@@ -28,9 +28,7 @@ export default async function NamePage({ params }: Props) {
   const found = await resolvePryddName(name)
   if (!found) notFound()
 
-  const explorer = `https://solscan.io/account/${found.address}${
-    found.cluster === "devnet" ? "?cluster=devnet" : ""
-  }`
+  const explorer = `https://solscan.io/account/${found.address}`
 
   return (
     <NameShell>
@@ -44,13 +42,10 @@ export default async function NamePage({ params }: Props) {
           </span>
           <div className="min-w-0">
             <h1 className="truncate text-3xl font-semibold tracking-[-0.03em]">{found.name}</h1>
-            <p className="mt-0.5 truncate text-sm text-muted-foreground">{found.snsName}</p>
+            <p className="mt-0.5 truncate text-sm text-muted-foreground">
+              {found.snsName ?? `@${found.name} on Prydd`}
+            </p>
           </div>
-          {found.cluster === "devnet" ? (
-            <span className="ml-auto shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              Devnet
-            </span>
-          ) : null}
         </div>
 
         <div className="mt-8">
@@ -64,8 +59,8 @@ export default async function NamePage({ params }: Props) {
         </div>
 
         <p className="mt-6 text-sm leading-6 text-muted-foreground">
-          Send dollars to <span className="font-medium text-foreground">{found.snsName}</span> from
-          Prydd or any Solana wallet. It always resolves to this address.
+          In the Prydd app, send to <span className="font-medium text-foreground">{found.name}</span>.
+          From any Solana wallet, send to the address above.
         </p>
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
