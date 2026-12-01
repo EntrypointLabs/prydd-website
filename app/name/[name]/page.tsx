@@ -17,10 +17,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { name } = await params
   const found = await resolvePryddName(name)
   if (!found) return { title: "Name not found", robots: { index: false } }
+  const title = `Pay ${found.name} on Prydd`
+  const description = `${found.name}.${NAMES_HOST} · Send dollars in seconds`
   return {
-    title: `${found.name} on Prydd`,
-    description: `Send money to ${found.name} with Prydd.`,
+    title: { absolute: title },
+    description,
     alternates: { canonical: found.url },
+    // Without these the card unfurls as the homepage in chat apps.
+    openGraph: { type: "profile", url: found.url, siteName: "Prydd", title, description },
+    twitter: { card: "summary_large_image", title, description },
   }
 }
 
