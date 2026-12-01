@@ -12,8 +12,13 @@ import { z } from "zod"
 /** The host names live under: `<name>.prydd.co`. */
 export const NAMES_HOST = process.env.PRYDD_NAMES_WEB_HOST ?? "prydd.co"
 
-/** A DNS label, which every Prydd Name is. */
+/**
+ * A Prydd Name as the backend allows it: 3 to 20 lowercase letters, digits
+ * and single hyphens, never at either end.
+ */
 const LABEL = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const MIN_LENGTH = 3
+const MAX_LENGTH = 20
 
 /** How long a card is reused before the backend is asked again. */
 export const NAME_REVALIDATE_SECONDS = 60
@@ -27,7 +32,7 @@ const PryddNameSchema = z.object({
 export type PryddName = z.infer<typeof PryddNameSchema>
 
 export function isNameLabel(value: string): boolean {
-  return value.length >= 1 && value.length <= 63 && LABEL.test(value)
+  return value.length >= MIN_LENGTH && value.length <= MAX_LENGTH && LABEL.test(value)
 }
 
 /**
